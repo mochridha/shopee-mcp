@@ -43,7 +43,10 @@ export async function createApiKey(input: {
 export function keyFromRequest(request: Request): string | null {
   const auth = request.headers.get("authorization");
   if (auth?.toLowerCase().startsWith("bearer ")) return auth.slice(7).trim();
-  return request.headers.get("x-api-key")?.trim() || null;
+      const header = request.headers.get("x-api-key")?.trim();
+    if (header) return header;
+    // claude.ai custom connectors can't send headers, so also accept ?key=smcp_…
+    return new URL(request.url).searchParams.get("key")?.trim() || null;
 }
 
 export async function verifyApiKey(key: string | null): Promise<ApiKeyContext | null> {
